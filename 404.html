@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-h-screen grid-bg flex flex-col items-center justify-center p-4">
+    <!-- Background gradient overlay -->
+    <div class="absolute inset-0 bg-gradient-to-b from-background via-background/95 to-background pointer-events-none">
+    </div>
+
+    <div class="relative z-10 text-center max-w-md mx-auto">
+        <div
+            class="w-24 h-24 rounded-full bg-primary/10 border border-primary/40 flex items-center justify-center mx-auto mb-6 box-glow">
+            <i data-lucide="alert-triangle" class="w-12 h-12 text-primary"></i>
+        </div>
+
+        <h1 class="text-6xl font-bold tracking-tighter text-primary text-glow mb-2">404</h1>
+        <h2 class="text-2xl font-semibold text-primary/80 mb-4">Page Not Found</h2>
+
+        <p class="text-muted-foreground mb-8">
+            The page you are looking for does not exist or has been moved.
+            Please check the URL or try navigating back to the dashboard.
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="{{ url_for('dashboard') }}"
+                class="inline-flex items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/90 px-6 py-3 text-sm font-medium tracking-wide transition-colors">
+                <i data-lucide="home" class="w-4 h-4 mr-2"></i>
+                GO TO DASHBOARD
+            </a>
+            <a href="javascript:history.back()"
+                class="inline-flex items-center justify-center rounded-md border border-primary/40 text-primary hover:bg-primary/10 px-6 py-3 text-sm font-medium tracking-wide transition-colors">
+                <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i>
+                GO BACK
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

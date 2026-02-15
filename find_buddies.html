@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-h-screen grid-bg flex">
+    <div class="absolute inset-0 bg-gradient-to-b from-background via-background/95 to-background pointer-events-none">
+    </div>
+
+    {% include 'sidebar.html' %}
+
+    <main class="flex-1 relative z-10 p-4 md:p-6 lg:ml-64">
+        <div class="max-w-6xl mx-auto">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold tracking-wider text-primary text-glow">
+                    FIND PARTNERS
+                </h1>
+                <p class="text-muted-foreground mt-1">
+                    Connect with other students
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                {% for other_user in users %}
+                <div
+                    class="border border-primary/40 bg-card/50 p-6 hover:border-primary/60 transition-all hover:box-glow rounded-lg flex flex-col items-center text-center">
+                    <div
+                        class="w-20 h-20 rounded-full bg-primary/20 border-2 border-primary/40 flex items-center justify-center mb-4">
+                        <i data-lucide="user" class="w-10 h-10 text-primary"></i>
+                    </div>
+
+                    <h3 class="text-lg font-semibold text-primary mb-1">{{ other_user.full_name }}</h3>
+                    <p class="text-sm text-muted-foreground mb-4">{{ other_user.email }}</p>
+
+                    <button onclick="sendConnectionRequest(this, '{{ other_user.full_name }}')"
+                        class="w-full inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 h-9 px-4 py-2 border border-primary/40 text-primary hover:bg-primary/10">
+                        <i data-lucide="user-plus" class="w-4 h-4 mr-2"></i>
+                        Connect
+                    </button>
+                </div>
+                {% else %}
+                <div class="col-span-full text-center py-12 border border-primary/20 bg-card/30 rounded-lg">
+                    <i data-lucide="users" class="w-12 h-12 text-muted-foreground mx-auto mb-4"></i>
+                    <p class="text-muted-foreground">
+                        No other students found yet.
+                    </p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function sendConnectionRequest(btn, name) {
+        // Visual feedback only for this MVP
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="check" class="w-4 h-4 mr-2"></i> Request Sent`;
+        btn.classList.add('bg-primary/20', 'border-primary');
+        lucide.createIcons();
+
+        // Simple toast/alert
+        const toast = document.createElement('div');
+        toast.className = 'fixed bottom-4 right-4 bg-primary text-primary-foreground px-4 py-2 rounded shadow-lg animate-fade-in-up z-50';
+        toast.textContent = `Connection request sent to ${name}`;
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+            toast.remove();
+        }, 3000);
+    }
+</script>
+{% endblock %}

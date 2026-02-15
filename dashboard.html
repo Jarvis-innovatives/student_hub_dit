@@ -1,0 +1,351 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-h-screen grid-bg flex">
+    <div class="absolute inset-0 bg-gradient-to-b from-background via-background/95 to-background pointer-events-none">
+    </div>
+
+    {% include 'sidebar.html' %}
+
+    <main class="flex-1 relative z-10 p-4 lg:p-6 lg:ml-64">
+        <div class="max-w-6xl mx-auto">
+            <!-- Header -->
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h1 class="text-3xl font-bold tracking-wider text-primary text-glow">
+                        STUDY GROUPS
+                    </h1>
+                    <p class="text-muted-foreground mt-1">
+                        Find study partners and join groups
+                    </p>
+                </div>
+
+                <button id="create-group-btn"
+                    class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 h-10 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90 gap-2">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    CREATE GROUP
+                </button>
+            </div>
+
+            <!-- Search -->
+            <div class="relative mb-6">
+                <i data-lucide="search"
+                    class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"></i>
+                <input id="search-input" type="text" placeholder="Search groups, courses..."
+                    class="flex h-10 w-full rounded-md border border-input px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 pl-10 bg-card/50 border-primary/40 focus:border-primary" />
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div class="border border-primary/40 bg-card/50 p-4 box-glow rounded-lg">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="users" class="w-8 h-8 text-primary"></i>
+                        <div>
+                            <p class="text-2xl font-bold text-primary">{{ groups|length }}</p>
+                            <p class="text-xs text-muted-foreground">Active Groups</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="border border-primary/40 bg-card/50 p-4 box-glow rounded-lg">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="book-open" class="w-8 h-8 text-primary"></i>
+                        <div>
+                            {% set unique_courses = [] %}
+                            {% for g in groups %}
+                            {% if g.course_id and g.course_id not in unique_courses %}
+                            {% set _ = unique_courses.append(g.course_id) %}
+                            {% endif %}
+                            {% endfor %}
+                            <p class="text-2xl font-bold text-primary">
+                                {{ unique_courses|length }}
+                            </p>
+                            <p class="text-xs text-muted-foreground">Courses Covered</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="border border-primary/40 bg-card/50 p-4 box-glow rounded-lg">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="users" class="w-8 h-8 text-primary"></i>
+                        <div>
+                            {% set total_members = namespace(value=0) %}
+                            {% for g in groups %}
+                            {% set total_members.value = total_members.value + g.member_count %}
+                            {% endfor %}
+                            <p class="text-2xl font-bold text-primary">
+                                {{ total_members.value }}
+                            </p>
+                            <p class="text-xs text-muted-foreground">Total Members</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Groups Grid -->
+            {% if not groups %}
+            <div class="text-center py-12 border border-primary/20 bg-card/30 rounded-lg">
+                <i data-lucide="users" class="w-12 h-12 text-muted-foreground mx-auto mb-4"></i>
+                <p class="text-muted-foreground">
+                    No study groups yet. Be the first to create one!
+                </p>
+            </div>
+            {% else %}
+            <div id="groups-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for group in groups %}
+                <div class="group-card border border-primary/40 bg-card/50 p-5 hover:border-primary/60 transition-all hover:box-glow rounded-lg"
+                    data-name="{{ group.name }}" data-description="{{ group.description or '' }}"
+                    data-course="{{ group.course_name or '' }} {{ group.course_code or '' }}">
+
+                    <div class="flex items-start justify-between mb-3">
+                        <h3 class="text-lg font-semibold text-primary">{{ group.name }}</h3>
+                        <div class="flex items-center gap-1 text-xs text-muted-foreground">
+                            <i data-lucide="users" class="w-3 h-3"></i>
+                            <span class="member-count">{{ group.member_count }}</span>/{{ group.max_members }}
+                        </div>
+                    </div>
+
+                    {% if group.course_id %}
+                    <div class="flex items-center gap-2 text-sm text-secondary mb-2">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                        <span>{{ group.course_code }} - {{ group.course_name }}</span>
+                    </div>
+                    {% endif %}
+
+                    {% if group.description %}
+                    <p class="text-sm text-muted-foreground mb-4 line-clamp-2 min-h-[2.5em]">
+                        {{ group.description }}
+                    </p>
+                    {% endif %}
+
+                    <div class="space-y-1 mb-4">
+                        {% if group.meeting_location %}
+                        <div class="flex items-center gap-2 text-xs text-muted-foreground">
+                            <i data-lucide="map-pin" class="w-3 h-3"></i>
+                            <span>{{ group.meeting_location }}</span>
+                        </div>
+                        {% endif %}
+                        {% if group.meeting_time %}
+                        <div class="flex items-center gap-2 text-xs text-muted-foreground">
+                            <i data-lucide="clock" class="w-3 h-3"></i>
+                            <span>{{ group.meeting_time }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="flex gap-2 mt-auto action-buttons" data-group-id="{{ group.id }}">
+                        {% if group.is_member %}
+                        <a href="{{ url_for('group_chat', group_id=group.id) }}"
+                            class="flex-1 inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-3">
+                            OPEN CHAT
+                        </a>
+                        <button onclick="leaveGroup('{{ group.id }}')"
+                            class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-destructive/40 text-destructive hover:bg-destructive/10 h-9 px-3">
+                            LEAVE
+                        </button>
+                        {% else %}
+                        <button onclick="joinGroup('{{ group.id }}')"
+                            class="w-full inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary/20 border border-primary/40 text-primary hover:bg-primary/30 h-9 px-3"
+                            {% if group.member_count>= group.max_members %}disabled{% endif %}>
+                            {% if group.member_count >= group.max_members %}FULL{% else %}JOIN GROUP{% endif %}
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <!-- Create Group Modal Overlay -->
+    <div id="create-group-modal"
+        class="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div
+            class="fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border border-primary/40 bg-card p-4 md:p-6 shadow-lg duration-200 sm:rounded-lg box-glow max-h-[90vh] overflow-y-auto">
+            <div class="flex flex-col space-y-1.5 text-center sm:text-left">
+                <h2 class="text-lg font-semibold leading-none tracking-tight text-primary">CREATE STUDY GROUP</h2>
+            </div>
+
+            <form id="create-group-form" class="space-y-4 mt-4">
+                <div>
+                    <label
+                        class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-primary/80">Group
+                        Name *</label>
+                    <input name="name"
+                        class="flex h-10 w-full rounded-md border border-input px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 mt-1 bg-background/50 border-primary/40 focus:border-primary"
+                        placeholder="e.g., CS201 Study Squad" required>
+                </div>
+
+                <div>
+                    <label
+                        class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-primary/80">Course</label>
+                    <select name="course_id"
+                        class="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background/50 px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 mt-1 border-primary/40 text-foreground">
+                        <option value="">Select a course (optional)</option>
+                        {% for course in courses %}
+                        <option value="{{ course.id }}">{{ course.code }} - {{ course.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label
+                        class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-primary/80">Description</label>
+                    <textarea name="description"
+                        class="flex min-h-[80px] w-full rounded-md border border-input bg-background/50 px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 mt-1 border-primary/40 focus:border-primary resize-none"
+                        rows="3" placeholder="What will your group focus on?"></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label
+                            class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-primary/80">Max
+                            Members</label>
+                        <input type="number" name="max_members" value="10" min="2" max="50"
+                            class="flex h-10 w-full rounded-md border border-input bg-background/50 border-primary/40 px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 mt-1 focus:border-primary">
+                    </div>
+                    <div>
+                        <label
+                            class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-primary/80">Meeting
+                            Time</label>
+                        <input name="meeting_time"
+                            class="flex h-10 w-full rounded-md border border-input bg-background/50 border-primary/40 px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 mt-1 focus:border-primary"
+                            placeholder="e.g., Mon & Wed 4PM">
+                    </div>
+                </div>
+
+                <div>
+                    <label
+                        class="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-primary/80">Meeting
+                        Location</label>
+                    <input name="meeting_location"
+                        class="flex h-10 w-full rounded-md border border-input bg-background/50 border-primary/40 px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 mt-1 focus:border-primary"
+                        placeholder="e.g., Library, Block B">
+                </div>
+
+                <div class="flex gap-3 pt-4">
+                    <button type="button" id="cancel-create-btn"
+                        class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-primary/40 text-primary bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 flex-1">
+                        CANCEL
+                    </button>
+                    <button type="submit" id="submit-create-btn"
+                        class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 flex-1">
+                        CREATE
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Search Filter
+    const searchInput = document.getElementById('search-input');
+    const groupCards = document.querySelectorAll('.group-card');
+
+    searchInput.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase();
+        groupCards.forEach(card => {
+            const name = card.dataset.name.toLowerCase();
+            const desc = card.dataset.description.toLowerCase();
+            const course = card.dataset.course.toLowerCase();
+
+            if (name.includes(query) || desc.includes(query) || course.includes(query)) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+
+    // Modal Logic
+    const modal = document.getElementById('create-group-modal');
+    const createBtn = document.getElementById('create-group-btn');
+    const cancelBtn = document.getElementById('cancel-create-btn');
+    const createForm = document.getElementById('create-group-form');
+    const submitCreateBtn = document.getElementById('submit-create-btn');
+
+
+    createBtn.addEventListener('click', () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    });
+
+    cancelBtn.addEventListener('click', () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        createForm.reset();
+    });
+
+    createForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        submitCreateBtn.disabled = true;
+        submitCreateBtn.textContent = 'CREATING...';
+
+        const formData = new FormData(createForm);
+        const data = Object.fromEntries(formData.entries());
+
+        try {
+            const res = await fetch('/api/groups', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            if (res.ok) {
+                window.location.reload(); // Simple reload to update list
+            } else {
+                alert('Failed to create group');
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Error creating group');
+        } finally {
+            submitCreateBtn.disabled = false;
+            submitCreateBtn.textContent = 'CREATE';
+        }
+    });
+
+    // Join/Leave Logic
+    async function joinGroup(groupId) {
+        try {
+            const btn = document.querySelector(`[data-group-id="${groupId}"] button`);
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'JOINING...';
+            }
+
+            const res = await fetch(`/api/groups/${groupId}/join`, { method: 'POST' });
+            if (res.ok) {
+                window.location.reload();
+            } else {
+                alert('Failed to join group');
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = 'JOIN GROUP';
+                }
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Error joining group');
+        }
+    }
+
+    async function leaveGroup(groupId) {
+        if (!confirm('Are you sure you want to leave this group?')) return;
+
+        try {
+            const res = await fetch(`/api/groups/${groupId}/leave`, { method: 'POST' });
+            if (res.ok) {
+                window.location.reload();
+            } else {
+                alert('Failed to leave group');
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Error leaving group');
+        }
+    }
+</script>
+{% endblock %}

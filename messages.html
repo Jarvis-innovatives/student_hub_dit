@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-h-screen grid-bg flex">
+    <div class="absolute inset-0 bg-gradient-to-b from-background via-background/95 to-background pointer-events-none">
+    </div>
+
+    {% include 'sidebar.html' %}
+
+    <main class="flex-1 relative z-10 p-4 md:p-6 lg:ml-64">
+        <div class="max-w-4xl mx-auto">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold tracking-wider text-primary text-glow">
+                    MESSAGES
+                </h1>
+                <p class="text-muted-foreground mt-1">
+                    Your group chats
+                </p>
+            </div>
+
+            <div class="space-y-4">
+                {% for group in groups %}
+                <a href="{{ url_for('group_chat', group_id=group.id) }}"
+                    class="block border border-primary/40 bg-card/50 p-6 hover:border-primary/60 transition-all hover:bg-card/70 rounded-lg group">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div
+                                class="w-12 h-12 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center shrink-0">
+                                <i data-lucide="message-square"
+                                    class="w-6 h-6 text-primary group-hover:scale-110 transition-transform"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-semibold text-primary group-hover:text-glow-sm transition-all">
+                                    {{ group.name }}</h3>
+                                <p class="text-sm text-muted-foreground line-clamp-1">
+                                    {{ group.description or "No description" }}
+                                </p>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right"
+                            class="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors"></i>
+                    </div>
+                </a>
+                {% else %}
+                <div class="text-center py-12 border border-primary/20 bg-card/30 rounded-lg">
+                    <div class="w-16 h-16 rounded-full bg-muted/20 flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="message-square" class="w-8 h-8 text-muted-foreground"></i>
+                    </div>
+                    <h3 class="text-lg font-medium text-primary mb-2">No messages yet</h3>
+                    <p class="text-muted-foreground mb-6">
+                        Join a study group to start chatting with your peers.
+                    </p>
+                    <a href="{{ url_for('dashboard') }}"
+                        class="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 h-10 px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90">
+                        Find Groups
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

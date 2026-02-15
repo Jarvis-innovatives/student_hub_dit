@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="relative min-h-screen overflow-hidden grid-bg flex flex-col items-center justify-center">
+    <!-- Background gradient overlay -->
+    <div class="absolute inset-0 bg-gradient-to-b from-background via-background/95 to-background"></div>
+
+    <!-- Radial glow in center -->
+    <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full pointer-events-none"
+        style="background: radial-gradient(circle, hsl(var(--primary) / 0.15) 0%, transparent 70%);">
+    </div>
+
+    <!-- Wave Effects -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <!-- Horizontal wave lines -->
+        <div class="absolute w-[200%] h-[2px] animate-wave-flow opacity-30 top-[30%]"
+            style="background: linear-gradient(90deg, transparent, hsl(var(--primary)), transparent); animation-delay: 0s;">
+        </div>
+        <div class="absolute w-[200%] h-[2px] animate-wave-flow opacity-30 top-[50%]"
+            style="background: linear-gradient(90deg, transparent, hsl(var(--primary)), transparent); animation-delay: 0.5s;">
+        </div>
+        <div class="absolute w-[200%] h-[2px] animate-wave-flow opacity-30 top-[70%]"
+            style="background: linear-gradient(90deg, transparent, hsl(var(--primary)), transparent); animation-delay: 1s;">
+        </div>
+
+        <!-- Scanning line -->
+        <div class="absolute left-0 right-0 h-[2px] animate-scan-line"
+            style="background: linear-gradient(90deg, transparent, hsl(var(--primary)), transparent); box-shadow: 0 0 20px 5px hsl(var(--primary) / 0.5);">
+        </div>
+
+        <!-- Corner decorations - Hidden on mobile -->
+        <div class="absolute top-8 left-8 w-20 h-20 hidden md:block">
+            <div class="absolute top-0 left-0 w-full h-[2px] bg-primary opacity-50"></div>
+            <div class="absolute top-0 left-0 w-[2px] h-full bg-primary opacity-50"></div>
+            <div class="absolute top-2 left-2 text-xs text-primary/60 font-mono">SYS.01</div>
+        </div>
+        <div class="absolute top-8 right-8 w-20 h-20 hidden md:block">
+            <div class="absolute top-0 right-0 w-full h-[2px] bg-primary opacity-50"></div>
+            <div class="absolute top-0 right-0 w-[2px] h-full bg-primary opacity-50"></div>
+            <div class="absolute top-2 right-2 text-xs text-primary/60 font-mono text-right">NET.OK</div>
+        </div>
+        <div class="absolute bottom-8 left-8 w-20 h-20 hidden md:block">
+            <div class="absolute bottom-0 left-0 w-full h-[2px] bg-primary opacity-50"></div>
+            <div class="absolute bottom-0 left-0 w-[2px] h-full bg-primary opacity-50"></div>
+            <div class="absolute bottom-2 left-2 text-xs text-primary/60 font-mono">SEC.LVL.5</div>
+        </div>
+        <div class="absolute bottom-8 right-8 w-20 h-20 hidden md:block">
+            <div class="absolute bottom-0 right-0 w-full h-[2px] bg-primary opacity-50"></div>
+            <div class="absolute bottom-0 right-0 w-[2px] h-full bg-primary opacity-50"></div>
+            <div class="absolute bottom-2 right-2 text-xs text-primary/60 font-mono text-right">v4.7.1</div>
+        </div>
+    </div>
+
+    <!-- HUD Rings -->
+    <div id="hud-rings" class="absolute inset-0 pointer-events-none transition-opacity duration-1000 opacity-0">
+        <!-- Outer rotating ring -->
+        <div
+            class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] animate-rotate-slow">
+            <svg viewBox="0 0 500 500" class="w-full h-full">
+                <circle cx="250" cy="250" r="240" fill="none" stroke="hsl(var(--primary))" stroke-width="1"
+                    stroke-dasharray="20 10 5 10" class="opacity-40"></circle>
+                <circle cx="250" cy="250" r="220" fill="none" stroke="hsl(var(--primary))" stroke-width="2"
+                    stroke-dasharray="60 20" class="opacity-30"></circle>
+            </svg>
+        </div>
+        <!-- Middle counter-rotating ring -->
+        <div
+            class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] animate-rotate-reverse">
+            <svg viewBox="0 0 400 400" class="w-full h-full">
+                <circle cx="200" cy="200" r="190" fill="none" stroke="hsl(var(--primary))" stroke-width="1"
+                    stroke-dasharray="40 15 10 15" class="opacity-50"></circle>
+            </svg>
+        </div>
+        <!-- Inner pulsing ring -->
+        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px]">
+            <svg viewBox="0 0 300 300" class="w-full h-full animate-pulse-glow">
+                <circle cx="150" cy="150" r="140" fill="none" stroke="hsl(var(--primary))" stroke-width="3"
+                    class="opacity-60"></circle>
+                <circle cx="150" cy="150" r="130" fill="none" stroke="hsl(var(--primary))" stroke-width="1"
+                    class="opacity-40"></circle>
+            </svg>
+        </div>
+        <!-- Center hexagon -->
+        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[150px] h-[150px]">
+            <svg viewBox="0 0 150 150" class="w-full h-full animate-pulse-glow">
+                <polygon points="75,10 130,42 130,108 75,140 20,108 20,42" fill="none" stroke="hsl(var(--primary))"
+                    stroke-width="2" class="opacity-80"></polygon>
+                <polygon points="75,30 110,52 110,98 75,120 40,98 40,52" fill="hsl(var(--primary) / 0.1)"
+                    stroke="hsl(var(--primary))" stroke-width="1" class="opacity-60"></polygon>
+            </svg>
+        </div>
+
+        <!-- Expanding pulse rings -->
+        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[200px] h-[200px] rounded-full border border-primary opacity-0 animate-ring-pulse"
+            style="animation-delay: 0s;"></div>
+        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[200px] h-[200px] rounded-full border border-primary opacity-0 animate-ring-pulse"
+            style="animation-delay: 0.7s;"></div>
+        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[200px] h-[200px] rounded-full border border-primary opacity-0 animate-ring-pulse"
+            style="animation-delay: 1.4s;"></div>
+    </div>
+
+    <!-- Content -->
+    <div class="relative z-10 flex flex-col items-center justify-center px-4 w-full">
+        <div class="text-center w-full max-w-4xl">
+            <!-- Phase 1 -->
+            <div id="phase-1" class="opacity-0 transition-opacity duration-1000 flex flex-col items-center mb-4">
+                <i data-lucide="graduation-cap"
+                    class="w-12 h-12 md:w-16 md:h-16 text-primary mb-4 animate-fade-in-up"></i>
+                <h1
+                    class="text-4xl md:text-6xl lg:text-7xl font-bold tracking-[0.2em] text-primary text-glow animate-fade-in-up">
+                    <span id="title-text"></span><span
+                        class="animate-flicker border-r-2 border-primary ml-1 h-[0.8em] inline-block align-middle">&nbsp;</span>
+                </h1>
+            </div>
+
+            <!-- Phase 2 -->
+            <div id="phase-2" class="opacity-0 transition-opacity duration-1000 mt-6 animate-fade-in-up"
+                style="animation-delay: 0.3s;">
+                <p class="text-lg md:text-xl text-muted-foreground tracking-widest">
+                    <span id="subtitle-text"></span>
+                </p>
+            </div>
+
+            <!-- Phase 3 -->
+            <div id="phase-3" class="opacity-0 transition-opacity duration-1000 mt-8 animate-fade-in-up"
+                style="animation-delay: 0.5s;">
+                <p class="text-sm md:text-base text-muted-foreground mb-8 max-w-lg mx-auto px-4">
+                    Connect with fellow students, form study groups, and ace your courses together
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+                    <a href="{{ url_for('auth') }}"
+                        class="inline-flex items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/90 px-8 py-6 text-lg tracking-wider box-glow font-medium transition-colors">
+                        GET STARTED
+                    </a>
+                    <a href="{{ url_for('auth') }}"
+                        class="inline-flex items-center justify-center rounded-md border border-primary/60 text-primary hover:bg-primary/10 px-8 py-6 text-lg tracking-wider font-medium transition-colors">
+                        LOGIN
+                    </a>
+                </div>
+
+                <!-- Features -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto mt-8">
+                    <div class="border border-primary/40 bg-card/50 backdrop-blur-sm p-6 hover:border-primary/60 transition-all hover:box-glow animate-fade-in-up"
+                        style="animation-delay: 0.7s;">
+                        <i data-lucide="users" class="w-10 h-10 text-primary mb-4 mx-auto"></i>
+                        <h3 class="text-primary font-semibold tracking-wider mb-2">Study Groups</h3>
+                        <p class="text-sm text-muted-foreground">Create or join study groups for any course</p>
+                    </div>
+                    <div class="border border-primary/40 bg-card/50 backdrop-blur-sm p-6 hover:border-primary/60 transition-all hover:box-glow animate-fade-in-up"
+                        style="animation-delay: 0.8s;">
+                        <i data-lucide="book-open" class="w-10 h-10 text-primary mb-4 mx-auto"></i>
+                        <h3 class="text-primary font-semibold tracking-wider mb-2">Course Matching</h3>
+                        <p class="text-sm text-muted-foreground">Find students in the same courses</p>
+                    </div>
+                    <div class="border border-primary/40 bg-card/50 backdrop-blur-sm p-6 hover:border-primary/60 transition-all hover:box-glow animate-fade-in-up"
+                        style="animation-delay: 0.9s;">
+                        <i data-lucide="message-square" class="w-10 h-10 text-primary mb-4 mx-auto"></i>
+                        <h3 class="text-primary font-semibold tracking-wider mb-2">Group Chat</h3>
+                        <p class="text-sm text-muted-foreground">Real-time messaging with your study partners</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top status line - Hidden on small mobile -->
+    <div
+        class="absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-2 md:gap-4 text-[10px] md:text-xs font-mono text-primary/60 w-max px-2 hidden sm:flex">
+        <span class="animate-flicker">⬡</span>
+        <span class="hidden md:inline">DIT STUDENT NETWORK</span>
+        <span class="md:hidden">DIT HUB</span>
+        <span class="w-px h-3 bg-primary/40"></span>
+        <span>v1.0</span>
+        <span class="animate-flicker">⬡</span>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function typeWriter(elementId, text, delay = 80, startDelay = 0) {
+        return new Promise(resolve => {
+            setTimeout(() => {
+                const element = document.getElementById(elementId);
+                let i = 0;
+                function type() {
+                    if (i < text.length) {
+                        element.textContent += text.charAt(i);
+                        i++;
+                        setTimeout(type, delay);
+                    } else {
+                        resolve();
+                    }
+                }
+                type();
+            }, startDelay);
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // HUDRings
+        setTimeout(() => {
+            document.getElementById('hud-rings').classList.remove('opacity-0');
+            document.getElementById('hud-rings').classList.add('opacity-100');
+        }, 300);
+
+        // Phase 1
+        setTimeout(() => {
+            const p1 = document.getElementById('phase-1');
+            p1.classList.remove('opacity-0');
+            p1.classList.add('opacity-100');
+            typeWriter('title-text', 'DIT STUDY HUB', 80, 200);
+        }, 500);
+
+        // Phase 2
+        setTimeout(() => {
+            const p2 = document.getElementById('phase-2');
+            p2.classList.remove('opacity-0');
+            p2.classList.add('opacity-100');
+            typeWriter('subtitle-text', 'DAR ES SALAAM INSTITUTE OF TECHNOLOGY', 40, 300);
+        }, 2000);
+
+        // Phase 3
+        setTimeout(() => {
+            const p3 = document.getElementById('phase-3');
+            p3.classList.remove('opacity-0');
+            p3.classList.add('opacity-100');
+        }, 3500);
+    });
+</script>
+{% endblock %}

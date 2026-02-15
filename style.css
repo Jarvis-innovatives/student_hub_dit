@@ -1,0 +1,298 @@
+/* Custom sci-fi tokens and animations extracted from original index.css */
+
+:root {
+  --background: 220 20% 2%;
+  --foreground: 180 100% 50%;
+
+  --card: 220 25% 5%;
+  --card-foreground: 180 100% 50%;
+
+  --popover: 220 25% 5%;
+  --popover-foreground: 180 100% 50%;
+
+  --primary: 180 100% 50%;
+  --primary-foreground: 220 20% 2%;
+
+  --secondary: 200 80% 40%;
+  --secondary-foreground: 180 100% 85%;
+
+  --muted: 220 15% 12%;
+  --muted-foreground: 180 40% 60%;
+
+  --accent: 180 100% 40%;
+  --accent-foreground: 220 20% 2%;
+
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+
+  --border: 180 60% 20%;
+  --input: 180 60% 20%;
+  --ring: 180 100% 50%;
+
+  --radius: 0.5rem;
+
+  /* Custom sci-fi tokens */
+  --glow-cyan: 180 100% 50%;
+  --glow-blue: 200 100% 60%;
+  --dark-void: 220 20% 2%;
+  --grid-line: 180 50% 15%;
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* Sci-fi animations */
+@keyframes pulse-glow {
+
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes rotate-slow {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes rotate-reverse {
+  from {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+
+  to {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+}
+
+@keyframes wave-flow {
+  from {
+    transform: translateX(-50%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes scan-line {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 0.6;
+  }
+
+  90% {
+    opacity: 0.6;
+  }
+
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes flicker {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.8;
+  }
+
+  75% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes type-cursor {
+
+  0%,
+  100% {
+    border-color: hsl(var(--primary));
+  }
+
+  50% {
+    border-color: transparent;
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ring-pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+
+  100% {
+    transform: translate(-50%, -50%) scale(1.5);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.animate-rotate-slow {
+  animation: rotate-slow 20s linear infinite;
+}
+
+.animate-rotate-reverse {
+  animation: rotate-reverse 15s linear infinite;
+}
+
+.animate-wave-flow {
+  animation: wave-flow 2s linear infinite;
+}
+
+.animate-scan-line {
+  animation: scan-line 3s ease-in-out infinite;
+}
+
+.animate-flicker {
+  animation: flicker 0.1s ease-in-out infinite;
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 1s ease-out forwards;
+}
+
+.animate-ring-pulse {
+  animation: ring-pulse 2s ease-out infinite;
+}
+
+/* Glow effects */
+.text-glow {
+  text-shadow:
+    0 0 10px hsl(var(--primary)),
+    0 0 20px hsl(var(--primary)),
+    0 0 40px hsl(var(--primary)),
+    0 0 80px hsl(var(--primary) / 0.5);
+}
+
+.text-glow-sm {
+  text-shadow:
+    0 0 5px hsl(var(--primary)),
+    0 0 10px hsl(var(--primary) / 0.8);
+}
+
+.box-glow {
+  box-shadow:
+    0 0 10px hsl(var(--primary) / 0.5),
+    0 0 20px hsl(var(--primary) / 0.3),
+    inset 0 0 10px hsl(var(--primary) / 0.1);
+}
+
+.border-glow {
+  box-shadow:
+    0 0 5px hsl(var(--primary)),
+    0 0 10px hsl(var(--primary) / 0.5);
+}
+
+/* Grid background */
+.grid-bg {
+  background-image:
+    linear-gradient(hsl(var(--grid-line)) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--grid-line)) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Mobile Responsive Styles */
+@media (max-width: 768px) {
+
+  /* Smaller grid on mobile */
+  .grid-bg {
+    background-size: 20px 20px;
+  }
+
+  /* Reduce glow effects on mobile for performance */
+  .text-glow {
+    text-shadow:
+      0 0 5px hsl(var(--primary)),
+      0 0 10px hsl(var(--primary) / 0.5);
+  }
+
+  .box-glow {
+    box-shadow:
+      0 0 5px hsl(var(--primary) / 0.3),
+      inset 0 0 5px hsl(var(--primary) / 0.1);
+  }
+
+  /* Ensure minimum touch target size */
+  button,
+  a.inline-flex {
+    min-height: 44px;
+  }
+
+  /* Prevent horizontal overflow */
+  body {
+    overflow-x: hidden;
+  }
+
+  /* Scale down large decorative elements */
+  .w-\[800px\],
+  .w-\[500px\],
+  .w-\[400px\],
+  .w-\[300px\] {
+    max-width: 90vw;
+  }
+
+  .h-\[800px\],
+  .h-\[500px\],
+  .h-\[400px\],
+  .h-\[300px\] {
+    max-height: 90vh;
+  }
+}
+
+/* Extra small devices */
+@media (max-width: 480px) {
+
+  /* Further reduce decorative elements */
+  .grid-bg {
+    background-size: 15px 15px;
+  }
+
+  /* Simplify animations on very small screens */
+  .animate-rotate-slow,
+  .animate-rotate-reverse {
+    animation-duration: 30s;
+    /* Slower for better performance */
+  }
+}

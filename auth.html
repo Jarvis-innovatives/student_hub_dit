@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-h-screen grid-bg flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-gradient-to-b from-background via-background/95 to-background"></div>
+
+    <div class="relative z-10 w-full max-w-md px-4">
+        <div class="border border-primary/60 bg-card/90 backdrop-blur-sm p-6 md:p-8 box-glow rounded-lg">
+            <div class="text-center mb-6 md:mb-8">
+                <h1 class="text-2xl md:text-3xl font-bold tracking-wider text-primary text-glow">
+                    DIT STUDY HUB
+                </h1>
+                <p id="auth-subtitle" class="text-muted-foreground mt-2 text-xs md:text-sm">
+                    Welcome back, student
+                </p>
+            </div>
+
+            <form id="auth-form" class="space-y-4">
+                <div id="name-field" class="hidden">
+                    <label for="fullName" class="text-primary/80 text-sm font-medium">Full Name</label>
+                    <input id="fullName" name="fullName" type="text" placeholder="Your full name"
+                        class="flex h-10 w-full rounded-md border border-input bg-background/50 border-primary/40 px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 mt-1 focus:border-primary" />
+                </div>
+
+                <div>
+                    <label for="email" class="text-primary/80 text-sm font-medium">Email</label>
+                    <input id="email" name="email" type="email" placeholder="student@dit.ac.tz"
+                        class="flex h-10 w-full rounded-md border border-input bg-background/50 border-primary/40 px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 mt-1 focus:border-primary"
+                        required />
+                </div>
+
+                <div>
+                    <label for="password" class="text-primary/80 text-sm font-medium">Password</label>
+                    <input id="password" name="password" type="password" placeholder="••••••••"
+                        class="flex h-10 w-full rounded-md border border-input bg-background/50 border-primary/40 px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 mt-1 focus:border-primary"
+                        required minlength="6" />
+                </div>
+
+                <div id="error-message" class="text-destructive text-sm hidden"></div>
+                <div id="success-message" class="text-primary text-sm hidden"></div>
+
+                <button type="submit" id="submit-btn"
+                    class="inline-flex items-center justify-center rounded-md ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 h-10 px-4 py-2 w-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold tracking-wide">
+                    LOGIN
+                </button>
+            </form>
+
+            <div class="mt-6 text-center">
+                <button id="toggle-auth"
+                    class="text-sm text-muted-foreground hover:text-primary transition-colors bg-transparent border-none cursor-pointer underline-offset-4 hover:underline">
+                    Don't have an account? Sign up
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let isLogin = true;
+
+    const toggleBtn = document.getElementById('toggle-auth');
+    const form = document.getElementById('auth-form');
+    const nameField = document.getElementById('name-field');
+    const submitBtn = document.getElementById('submit-btn');
+    const subtitle = document.getElementById('auth-subtitle');
+    const errorMsg = document.getElementById('error-message');
+    const successMsg = document.getElementById('success-message');
+
+    toggleBtn.addEventListener('click', () => {
+        isLogin = !isLogin;
+
+        if (isLogin) {
+            nameField.classList.add('hidden');
+            submitBtn.textContent = 'LOGIN';
+            subtitle.textContent = 'Welcome back, student';
+            toggleBtn.textContent = "Don't have an account? Sign up";
+            // Remove required attribute from name field when hidden
+            document.getElementById('fullName').removeAttribute('required');
+        } else {
+            nameField.classList.remove('hidden');
+            submitBtn.textContent = 'CREATE ACCOUNT';
+            subtitle.textContent = 'Join the network';
+            toggleBtn.textContent = "Already have an account? Login";
+            document.getElementById('fullName').setAttribute('required', 'true');
+        }
+
+        errorMsg.textContent = '';
+        errorMsg.classList.add('hidden');
+        successMsg.textContent = '';
+        successMsg.classList.add('hidden');
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        errorMsg.classList.add('hidden');
+        successMsg.classList.add('hidden');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'PROCESSING...';
+
+        const formData = new FormData(form);
+        formData.append('action', isLogin ? 'login' : 'register');
+
+        try {
+            const response = await fetch('/auth', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await response.json();
+
+            if (data.success) {
+                if (data.redirect) {
+                    window.location.href = data.redirect;
+                } else {
+                    successMsg.textContent = data.message;
+                    successMsg.classList.remove('hidden');
+                    // If registered successfully, switch to login
+                    if (!isLogin) {
+                        setTimeout(() => {
+                            isLogin = true;
+                            // Trigger click to toggle back to login
+                            toggleBtn.click();
+                            // Keep success message visible
+                            successMsg.textContent = data.message;
+                            successMsg.classList.remove('hidden');
+                        }, 1500);
+                    }
+                }
+            } else {
+                errorMsg.textContent = data.message;
+                errorMsg.classList.remove('hidden');
+            }
+        } catch (err) {
+            errorMsg.textContent = "An error occurred. Please try again.";
+            errorMsg.classList.remove('hidden');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = isLogin ? 'LOGIN' : 'CREATE ACCOUNT';
+        }
+    });
+</script>
+{% endblock %}

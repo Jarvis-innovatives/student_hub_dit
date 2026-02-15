@@ -1,0 +1,122 @@
+<!-- Mobile Menu Button -->
+<button id="mobile-menu-btn"
+    class="fixed top-4 left-4 z-50 lg:hidden inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 h-10 w-10 bg-card/90 backdrop-blur-sm border border-primary/40 text-primary hover:bg-primary/10">
+    <i data-lucide="menu" class="w-5 h-5"></i>
+</button>
+
+<!-- Mobile Overlay -->
+<div id="mobile-overlay" class="fixed inset-0 bg-background/80 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+<!-- Sidebar -->
+<aside id="sidebar"
+    class="fixed left-0 top-0 h-full w-64 bg-card/90 backdrop-blur-sm border-r border-primary/40 z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+    <div class="p-6">
+        <!-- Close button for mobile -->
+        <button id="mobile-close-btn" class="lg:hidden absolute top-4 right-4 text-muted-foreground hover:text-primary">
+            <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+
+        <div class="flex items-center gap-3 mb-8">
+            <i data-lucide="graduation-cap" class="w-8 h-8 text-primary"></i>
+            <div>
+                <h2 class="text-lg font-bold tracking-wider text-primary text-glow-sm">
+                    DIT STUDY
+                </h2>
+                <p class="text-xs text-muted-foreground">Study Partner Finder</p>
+            </div>
+        </div>
+
+        <nav class="space-y-2">
+            <a href="{{ url_for('dashboard') }}"
+                class="flex items-center gap-3 px-4 py-3 rounded transition-all {{ 'bg-primary/20 text-primary border border-primary/40 box-glow' if request.path == url_for('dashboard') else 'text-muted-foreground hover:text-primary hover:bg-primary/10' }}">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-sm font-medium">Dashboard</span>
+            </a>
+            <a href="{{ url_for('my_groups') }}"
+                class="flex items-center gap-3 px-4 py-3 rounded transition-all {{ 'bg-primary/20 text-primary border border-primary/40 box-glow' if request.path == url_for('my_groups') else 'text-muted-foreground hover:text-primary hover:bg-primary/10' }}">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                <span class="text-sm font-medium">My Groups</span>
+            </a>
+            <a href="{{ url_for('find_buddies') }}"
+                class="flex items-center gap-3 px-4 py-3 rounded transition-all {{ 'bg-primary/20 text-primary border border-primary/40 box-glow' if request.path == url_for('find_buddies') else 'text-muted-foreground hover:text-primary hover:bg-primary/10' }}">
+                <i data-lucide="book-open" class="w-5 h-5"></i>
+                <span class="text-sm font-medium">Find Partners</span>
+            </a>
+            <a href="{{ url_for('messages') }}"
+                class="flex items-center gap-3 px-4 py-3 rounded transition-all {{ 'bg-primary/20 text-primary border border-primary/40 box-glow' if request.path == url_for('messages') else 'text-muted-foreground hover:text-primary hover:bg-primary/10' }}">
+                <i data-lucide="message-square" class="w-5 h-5"></i>
+                <span class="text-sm font-medium">Messages</span>
+            </a>
+            <a href="{{ url_for('profile') }}"
+                class="flex items-center gap-3 px-4 py-3 rounded transition-all {{ 'bg-primary/20 text-primary border border-primary/40 box-glow' if request.path == url_for('profile') else 'text-muted-foreground hover:text-primary hover:bg-primary/10' }}">
+                <i data-lucide="user" class="w-5 h-5"></i>
+                <span class="text-sm font-medium">Profile</span>
+            </a>
+        </nav>
+    </div>
+
+    <div class="absolute bottom-0 left-0 right-0 p-6 border-t border-primary/20">
+        <div class="flex items-center gap-3 mb-4">
+            {% if session.get('profile_photo') %}
+            <img src="{{ url_for('static', filename=session.get('profile_photo')) }}" alt="Profile"
+                class="w-10 h-10 rounded-full object-cover border border-primary/40">
+            {% else %}
+            <div class="w-10 h-10 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center">
+                <i data-lucide="user" class="w-5 h-5 text-primary"></i>
+            </div>
+            {% endif %}
+            <div class="flex-1 min-w-0">
+                <p class="text-sm text-primary truncate">{{ session.get('email', 'User') }}</p>
+                <p class="text-xs text-muted-foreground">Student</p>
+            </div>
+        </div>
+
+        <a href="{{ url_for('logout') }}"
+            class="inline-flex items-center justify-center rounded-md border text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 h-10 px-4 py-2 w-full border-primary/40 text-primary hover:bg-primary/10 gap-2">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            Sign Out
+        </a>
+    </div>
+</aside>
+
+<script>
+    // Mobile menu functionality
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileCloseBtn = document.getElementById('mobile-close-btn');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('mobile-overlay');
+
+    function openMobileMenu() {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeMobileMenu() {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+
+    if (mobileMenuBtn) {
+        mobileMenuBtn.addEventListener('click', openMobileMenu);
+    }
+
+    if (mobileCloseBtn) {
+        mobileCloseBtn.addEventListener('click', closeMobileMenu);
+    }
+
+    if (overlay) {
+        overlay.addEventListener('click', closeMobileMenu);
+    }
+
+    // Close menu when clicking a nav link on mobile
+    const navLinks = sidebar.querySelectorAll('nav a');
+    navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            if (window.innerWidth < 1024) {
+                closeMobileMenu();
+            }
+        });
+    });
+</script>
